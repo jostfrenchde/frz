@@ -96,9 +96,15 @@
 			}
 
 			.bin:hover {
-				/*background: #e4efff;*/
-				background: white;
+				background: #e4efff;
 				border-color: #4385d1;
+			}
+
+			@media (hover: none) {
+				.bin:hover {
+					background: white;
+					border-color: #7b91aa;
+				}
 			}
 
 			.bin.correct {
