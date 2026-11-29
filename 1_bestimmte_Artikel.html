@@ -252,18 +252,6 @@
 					font-size: 23px;
 				}
 			}
-			#focusHelper {
-				position: static;
-				width: auto;
-				height: auto;
-				opacity: 1;
-			}
-			/* @media (hover: none) {
-				.bin:hover:not(.correct):not(.wrong) {
-					background: white;
-					border-color: #7b91aa;
-				}
-			} */
 		</style>
 	</head>
 
@@ -522,10 +510,6 @@
 					bin.classList.remove("correct", "wrong");
 				});
 
-				if (window.matchMedia("(pointer: coarse)").matches) {
-					document.getElementById("focusHelper").focus();
-				}
-
 				feedback.textContent = "";
 
 				document.getElementById("number").textContent = current + 1;
@@ -664,11 +648,5 @@
 				restart();
 			};
 		</script>
-		<button
-			id="focusHelper"
-			type="button"
-			tabindex="-1"
-			aria-hidden="true"
-		></button>
 	</body>
 </html>
