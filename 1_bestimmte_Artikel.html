@@ -117,6 +117,10 @@
 				border: 2px solid #cf3333;
 			}
 
+			.wrong-words {
+				margin-top: 15px;
+			}
+
 			.feedback {
 				min-height: 30px;
 				margin: 22px 0;
@@ -224,6 +228,11 @@
 				bottom: -4px;
 				transform: translateX(-50%);
 				overflow: visible;
+			}
+
+			#closeHelpButton {
+				font-size: 16px;
+				padding: 8px 18px;
 			}
 
 			@media (max-width: 450px) {
@@ -603,9 +612,15 @@
 				document.getElementById("finalScore").innerHTML =
 					"Du hast " + score + " von " + list.length + " Punkten erreicht.";
 
-				document.getElementById("wrongList").textContent =
+				document.getElementById("wrongList").innerHTML =
 					wrongWords.length > 0
-						? wrongWords.join(", ")
+						? "<strong>" +
+							(wrongWords.length === 1
+								? "Dieses Wort war noch schwierig:"
+								: "Diese Wörter waren noch schwierig:") +
+							"</strong><div class='wrong-words'>" +
+							wrongWords.join(", ") +
+							"</div>"
 						: "Alle Wörter richtig!";
 				document.getElementById("finalScore").style.fontSize = "20px";
 				document.getElementById("finalScore").style.fontFamily = "initial";
