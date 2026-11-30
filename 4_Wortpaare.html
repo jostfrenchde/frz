@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Wortpaare</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				padding: 20px;
+				background: #f4f7fb;
+				font-family: Arial, sans-serif;
+				color: #222;
+			}
+
+			.container {
+				max-width: 760px;
+				min-height: 580px;
+				margin: 0 auto;
+				padding: 25px;
+				background: white;
+				border-radius: 18px;
+				box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+				text-align: center;
+			}
+
+			h1 {
+				margin: 5px 0 10px;
+				font-size: 30px;
+			}
+
+			.game-box {
+				position: relative;
+				padding: 24px 18px;
+				background: #eeeeee;
+				border: 1px solid #d0d0d0;
+				border-radius: 18px;
+			}
+
+			.columns {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 20px;
+				align-items: start;
+			}
+
+			.column {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				min-width: 0;
+			}
+
+			.tile {
+				width: 100%;
+				min-height: 62px;
+				/* padding: 12px 8px; */
+				padding: 2px 8px;
+				border: 2px solid transparent;
+				border-radius: 8px;
+				font-size: 20px;
+				line-height: 1.25;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				overflow-wrap: anywhere;
+				-webkit-tap-highlight-color: transparent;
+				transition:
+					border-color 0.15s,
+					transform 0.15s;
+			}
+
+			.tile.fr {
+				color: #000;
+				background: #d4e6ff;
+				/* border-color: #8db7ec; */
+				box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+				transition: box-shadow 0.2s;
+			}
+
+			.tile.de {
+				color: #000;
+				background: #fff0d6;
+				/* border-color: #e7c58c; */
+				box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+				transition: box-shadow 0.2s;
+			}
+
+			.tile.selected {
+				/* border: none; */
+				/* transform: scale(1.06); */
+				border-width: 3px;
+				border-color: grey;
+			}
+
+			.tile.matched {
+				visibility: hidden;
+				pointer-events: none;
+			}
+
+			.tile.correct {
+				background-color: #4caf50;
+				color: white;
+			}
+
+			.tile:focus-visible {
+				outline: 3px solid #4385d1;
+				outline-offset: 2px;
+			}
+
+			#restartButton,
+			#newSelectionButton {
+				display: none;
+				margin: 18px auto 0;
+				padding: 12px 25px;
+				border: none;
+				border-radius: 10px;
+				background: #4385d1;
+				color: white;
+				font-size: 18px;
+				cursor: pointer;
+			}
+
+			#restartButton:hover,
+			#newSelectionButton:hover {
+				background: #326fb8;
+			}
+
+			@media (max-width: 600px) {
+				body {
+					padding: 10px;
+				}
+
+				.container {
+					min-height: 0;
+					padding: 16px 10px;
+					background: transparent;
+					box-shadow: none;
+				}
+
+				h1 {
+					margin-top: 8px;
+					font-size: 27px;
+				}
+
+				.game-box {
+					padding: 14px 9px;
+				}
+
+				.columns {
+					gap: 9px;
+				}
+
+				.column {
+					gap: 9px;
+				}
+
+				.tile {
+					min-height: 58px;
+					padding: 10px 5px;
+					font-size: 16px;
+				}
+			}
+			#wrongList {
+				position: absolute;
+				inset: 0;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				text-align: center;
+				font-size: 20px;
+				pointer-events: none;
+			}
+			.matched {
+				background-color: #4caf50;
+				color: white;
+			}
+			#categoryFilters {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px 18px;
+				align-items: center;
+			}
+
+			#categoryFilters label {
+				white-space: nowrap;
+			}
+		</style>
+	</head>
+	<body>
+		<main class="container">
+			<h1>
+				Wortpaare finden &nbsp;&nbsp; 🇫🇷
+				<span style="vertical-align: 3px">&#8596;</span> 🇩🇪
+			</h1>
+			<br />
+
+			<div id="categoryFilters"></div>
+
+			<section class="game-box" aria-label="Word Match Spiel">
+				<div class="columns">
+					<div
+						class="column"
+						id="frenchColumn"
+						aria-label="Französische Ausdrücke"
+					></div>
+					<div
+						class="column"
+						id="germanColumn"
+						aria-label="Deutsche Übersetzungen"
+					></div>
+				</div>
+				<div id="wrongList"></div>
+			</section>
+
+			<button id="restartButton" type="button">Noch eine Runde?</button>
+			<button id="newSelectionButton" type="button" style="display: none">
+				Neue Auswahl anwenden
+			</button>
+		</main>
+
+		<script>
+			const wordPairs = [
+				{ fr: "Bon voyage !", de: "Gute Reise!", category: "Reisen" },
+				{ fr: "je m'appelle", de: "ich heiße", category: "Begrüßung" },
+				{ fr: "moi, c'est", de: "ich bin", category: "-" },
+				{ fr: "Et vous ?", de: "Und Sie?", category: "Begrüßung" },
+				{ fr: "À bientôt.", de: "Bis bald.", category: "-" },
+				{ fr: "Et pour vous ?", de: "Und für Sie?", category: "-" },
+				{ fr: "pour moi", de: "für mich", category: "-" },
+				{ fr: "entraînez-vous", de: "trainieren Sie", category: "-" },
+				{ fr: "Comment ça va ?", de: "Wie geht's?", category: "Begrüßung" },
+				{ fr: "Et toi ?", de: "Und dir? Und du?", category: "Begrüßung" },
+				{ fr: "pas mal", de: "nicht schlecht", category: "Begrüßung" },
+				{ fr: "C'est toi ?", de: "Bist du das?", category: "Begrüßung" },
+				{ fr: "Vous êtes d'où ?", de: "Woher kommen Sie?", category: "Reisen" },
+				{ fr: "Tu es d'où ?", de: "Woher bist/kommst du?", category: "Reisen" },
+				{
+					fr: "Comment ça s'ecrit ?",
+					de: "Wie schreibt man das?",
+					category: "Kommunikation",
+				},
+				{
+					fr: "Je suis allemand.",
+					de: "Ich bin Deutscher.",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{
+					fr: "Vous habitez où ?",
+					de: "Wo wohnen Sie?",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{ fr: "être en vacances", de: "im Urlaub sein", category: "Reisen" },
+				{
+					fr: "j'aime beaucoup",
+					de: "ich liebe sehr",
+					category: "Kommunikation",
+				},
+				{
+					fr: "Vous êtes en vacances ?",
+					de: "Seid ihr im Urlaub?",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{
+					fr: "Ça vous intéresse ?",
+					de: "Interessiert Sie das?",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{ fr: "Mais si !", de: "Doch!", category: "Kommunikation" },
+				{
+					fr: "D'accord !",
+					de: "Einverstanden!",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{
+					fr: "Oui, ça va, et vous ?",
+					de: "Ja, mir geht es gut, und Ihnen?",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Comment allez-vous ?",
+					de: "Wie geht es Ihnen?",
+					category: "Begrüßung",
+				},
+				{ fr: "Bien, merci.", de: "Gut, danke.", category: "Begrüßung" },
+				{
+					fr: "Très bien, merci.",
+					de: "Sehr gut, danke.",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Comment tu t'appelles ?",
+					de: "Wie heißt du?",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Comment vous appelez-vous ?",
+					de: "Wie heißen Sie ?",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Qu'est-ce que tu fais dans la vie?",
+					de: "Was machst du beruflich?",
+					category: ["Begrüßung", "Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Quelle est votre profession ?",
+					de: "Was sind Sie von Beruf?",
+					category: ["Begrüßung", "Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Je suis étudiante.",
+					de: "Ich bin Studentin.",
+					category: ["Begrüßung", "Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Vous désirez ?",
+					de: "Was möchten Sie? / Was wünschen Sie?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je voudrais deux baguettes, s'il vous plaît.",
+					de: "Ich möchte zwei Baguettes, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Voilà. Et avec ça ?",
+					de: "Hier bitte, sonst noch etwas?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "C'est combien, les pommes ?",
+					de: "Wie viel kosten die Äpfel?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Pas cher : 2,40€.",
+					de: "Günstig: 2,40 €.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Donc 500 g de pommes et un melon.",
+					de: "Also 500 g von den Äpfeln und eine Melone.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Et les tomates, elles sont bonnes ?",
+					de: "Und die Tomaten, schmecken die gut?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Garanti !",
+					de: "Garantiert!",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Et vous avez des pommes de terre ?",
+					de: "Und haben Sie Kartoffeln?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Ah non. Désolé.",
+					de: "Ach nein. Tut mir leid.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Alors, c'est tout. Ça fait combien ?",
+					de: "Also, das ist alles. Wie viel macht das?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Merci. Voilà.",
+					de: "Danke. Bitte schön.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Ça fait 12,35 €. Allez, douze, parce que c'est vous.",
+					de: "Das macht 12,35 €. Na gut, zwölf Euro, weil Sie es sind.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Merci, Monsieur, au revoir.",
+					de: "Danke, mein Herr, auf Wiedersehen.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Un kilo de pommes de terre, s'il vous plaît.",
+					de: "Ein Kilo Kartoffeln, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "C'est tout. Ça fait combien ?",
+					de: "Das ist alles. Wie viel macht das?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Vous avez de la salade fraîche ?",
+					de: "Haben Sie frischen Salat?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je voudrais un croissant et deux pains au chocolat, s'il vous plaît.",
+					de: "Ich hätte gerne ein Croissant und zwei Schokobrötchen, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je voudrais deux baguettes traditionnelles et un pain aux raisins, s'il vous plaît.",
+					de: "Ich hätte gerne zwei traditionelle Baguettes und eine Schneckennudel, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je prends un kilo d'abricots.",
+					de: "Ich nehme ein Kilo Aprikosen.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je prends aussi 500 g des bananes.",
+					de: "Ich nehme auch 500 g Bananen.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Un morceau d'emmental, s'il vous plaît.",
+					de: "Ein Stück Emmentaler, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Ça fait combien, s'il vous plaît ?",
+					de: "Wie viel macht das, bitte?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{ fr: "noir/e", de: "schwarz", category: "Farben" },
+				{ fr: "marron", de: "braun", category: "Farben" },
+				{ fr: "jaune", de: "gelb", category: "Farben" },
+				{ fr: "orange", de: "orange", category: "Farben" },
+				{ fr: "rouge", de: "rot", category: "Farben" },
+				{ fr: "blanc/he", de: "weiß", category: "Farben" },
+				{ fr: "bleu/e", de: "blau", category: "Farben" },
+				{ fr: "vert/e", de: "grün", category: "Farben" },
+				{ fr: "gris/e", de: "grau", category: "Farben" },
+				{ fr: "rose", de: "rosa", category: "Farben" },
+				{ fr: "violet/te", de: "violett", category: "Farben" },
+				{ fr: "bleu ciel", de: "himmelblau", category: "Farben" },
+				{ fr: "beige", de: "beige", category: "Farben" },
+				{ fr: "bleu foncé", de: "dunkelblau", category: "Farben" },
+				{ fr: "bleu marine", de: "marineblau", category: "Farben" },
+				{ fr: "turquoise", de: "türkis", category: "Farben" },
+				{ fr: "argent/ée", de: "silberfarben", category: "Farben" },
+				{ fr: "", de: "", category: "-" },
+				{ fr: "", de: "", category: "-" },
+				{ fr: "", de: "", category: "-" },
+				{ fr: "", de: "", category: "-" },
+			];
+
+			const frenchColumn = document.getElementById("frenchColumn");
+			const germanColumn = document.getElementById("germanColumn");
+			const restartButton = document.getElementById("restartButton");
+			const newSelectionButton = document.getElementById("newSelectionButton");
+
+			let roundStarted = false;
+			let wrongPairIndexes = new Set();
+
+			newSelectionButton.addEventListener("click", startRound);
+
+			function createCategoryFilters() {
+				const categories = [
+					...new Set(
+						wordPairs
+							.filter((pair) => pair.fr.trim() !== "" && pair.de.trim() !== "")
+							.flatMap((pair) =>
+								Array.isArray(pair.category) ? pair.category : [pair.category],
+							)
+							.filter((category) => category && category !== "-"),
+					),
+				].sort();
+
+				const container = document.getElementById("categoryFilters");
+
+				container.replaceChildren();
+
+				// Alle Kategorien
+				const allLabel = document.createElement("label");
+				const allCheckbox = document.createElement("input");
+
+				allCheckbox.type = "checkbox";
+				allCheckbox.checked = true;
+				allCheckbox.id = "allCategories";
+
+				allLabel.appendChild(allCheckbox);
+				allLabel.appendChild(document.createTextNode(" Alle Kategorien"));
+				container.appendChild(allLabel);
+
+				// Einzelne Kategorien
+				categories.forEach((category) => {
+					const label = document.createElement("label");
+					const checkbox = document.createElement("input");
+
+					checkbox.type = "checkbox";
+					checkbox.value = category;
+					checkbox.className = "category-checkbox";
+
+					label.appendChild(checkbox);
+					label.appendChild(document.createTextNode(" " + category));
+
+					container.appendChild(label);
+
+					checkbox.addEventListener("change", () => {
+						if (checkbox.checked) {
+							allCheckbox.checked = false;
+						}
+						if (!roundStarted && restartButton.style.display === "none") {
+							newSelectionButton.style.display = "block";
+						}
+					});
+				});
+
+				allCheckbox.addEventListener("change", () => {
+					if (allCheckbox.checked) {
+						container.querySelectorAll(".category-checkbox").forEach((cb) => {
+							cb.checked = false;
+						});
+					}
+					if (!roundStarted && restartButton.style.display === "none") {
+						newSelectionButton.style.display = "block";
+					}
+				});
+			}
+
+			let selectedFrench = null;
+			let selectedGerman = null;
+			let matchedCount = 0;
+
+			function shuffled(items) {
+				const result = [...items];
+				for (let i = result.length - 1; i > 0; i--) {
+					const j = Math.floor(Math.random() * (i + 1));
+					[result[i], result[j]] = [result[j], result[i]];
+				}
+				return result;
+			}
+
+			function createTile(text, language, pairIndex) {
+				const tile = document.createElement("button");
+				tile.type = "button";
+				tile.className = `tile ${language}`;
+				tile.textContent = text;
+				tile.dataset.pair = String(pairIndex);
+				tile.setAttribute("aria-pressed", "false");
+				if (text.trim() !== "") {
+					tile.addEventListener("click", () => selectTile(tile, language));
+				}
+				return tile;
+			}
+
+			function selectTile(tile, language) {
+				if (tile.classList.contains("matched")) return;
+				roundStarted = true;
+				newSelectionButton.style.display = "none";
+
+				if (language === "fr") {
+					if (selectedFrench === tile) {
+						selectedFrench.classList.remove("selected");
+						selectedFrench.setAttribute("aria-pressed", "false");
+						selectedFrench = null;
+						return;
+					}
+
+					if (selectedFrench) {
+						selectedFrench.classList.remove("selected");
+						selectedFrench.setAttribute("aria-pressed", "false");
+					}
+
+					selectedFrench = tile;
+					selectedFrench.classList.add("selected");
+					selectedFrench.setAttribute("aria-pressed", "true");
+				} else {
+					if (selectedGerman === tile) {
+						selectedGerman.classList.remove("selected");
+						selectedGerman.setAttribute("aria-pressed", "false");
+						selectedGerman = null;
+						return;
+					}
+
+					if (selectedGerman) {
+						selectedGerman.classList.remove("selected");
+						selectedGerman.setAttribute("aria-pressed", "false");
+					}
+
+					selectedGerman = tile;
+					selectedGerman.classList.add("selected");
+					selectedGerman.setAttribute("aria-pressed", "true");
+				}
+
+				checkMatch();
+			}
+
+			function checkMatch() {
+				if (!selectedFrench || !selectedGerman) return;
+
+				if (selectedFrench.dataset.pair === selectedGerman.dataset.pair) {
+					const frenchTile = selectedFrench;
+					const germanTile = selectedGerman;
+
+					frenchTile.classList.remove("selected");
+					germanTile.classList.remove("selected");
+
+					frenchTile.setAttribute("aria-pressed", "false");
+					germanTile.setAttribute("aria-pressed", "false");
+
+					frenchTile.style.pointerEvents = "none";
+					germanTile.style.pointerEvents = "none";
+
+					selectedFrench = null;
+					selectedGerman = null;
+
+					frenchTile.classList.add("correct");
+					germanTile.classList.add("correct");
+
+					setTimeout(() => {
+						frenchTile.classList.add("matched");
+						germanTile.classList.add("matched");
+
+						matchedCount++;
+
+						if (matchedCount === 8) {
+							restartButton.style.display = "block";
+
+							const wrongList = document.getElementById("wrongList");
+
+							if (wrongPairIndexes.size > 0) {
+								wrongList.innerHTML =
+									'<strong style="display:block; margin-bottom:16px;">Diese Wortpaare waren noch schwierig:</strong>';
+
+								wrongPairIndexes.forEach((index) => {
+									const pair = wordPairs[index];
+									const entry = document.createElement("div");
+									entry.textContent = pair.fr + " – " + pair.de;
+									entry.style.marginBottom = "10px";
+									wrongList.appendChild(entry);
+								});
+							} else {
+								wrongList.innerHTML =
+									"<strong>Alle Wortpaare richtig!</strong>";
+							}
+						}
+					}, 1500);
+				} else {
+					// Bei einer falschen Zuordnung bleiben beide Kacheln unverändert sichtbar.
+					selectedFrench.classList.remove("selected");
+					selectedGerman.classList.remove("selected");
+					selectedFrench.setAttribute("aria-pressed", "false");
+					selectedGerman.setAttribute("aria-pressed", "false");
+					wrongPairIndexes.add(Number(selectedFrench.dataset.pair));
+					selectedFrench = null;
+					selectedGerman = null;
+				}
+			}
+
+			function startRound() {
+				frenchColumn.replaceChildren();
+				germanColumn.replaceChildren();
+				selectedFrench = null;
+				selectedGerman = null;
+				matchedCount = 0;
+
+				wrongPairIndexes.clear();
+				document.getElementById("wrongList").innerHTML = "";
+
+				restartButton.style.display = "none";
+				newSelectionButton.style.display = "none";
+				roundStarted = false;
+
+				frenchColumn.parentNode.insertBefore(frenchColumn, germanColumn);
+
+				const checkedCategories = [
+					...document.querySelectorAll(
+						"#categoryFilters .category-checkbox:checked",
+					),
+				].map((checkbox) => checkbox.value);
+
+				const allCategoriesChecked =
+					document.getElementById("allCategories").checked;
+
+				const useAllCategories =
+					allCategoriesChecked || checkedCategories.length === 0;
+
+				const selectedPairs = shuffled(
+					wordPairs
+						.map((pair, index) => ({ ...pair, index }))
+						.filter((pair) => {
+							if (pair.category === "-") return false;
+
+							if (useAllCategories) return true;
+
+							const pairCategories = Array.isArray(pair.category)
+								? pair.category
+								: [pair.category];
+
+							return pairCategories.some((category) =>
+								checkedCategories.includes(category),
+							);
+						}),
+				).slice(0, 8);
+
+				selectedPairs.forEach((pair) => {
+					frenchColumn.appendChild(createTile(pair.fr, "fr", pair.index));
+				});
+
+				shuffled(selectedPairs).forEach((pair) => {
+					germanColumn.appendChild(createTile(pair.de, "de", pair.index));
+				});
+			}
+
+			restartButton.addEventListener("click", startRound);
+			createCategoryFilters();
+			startRound();
+		</script>
+	</body>
+</html>
