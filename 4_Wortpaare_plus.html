@@ -41,6 +41,80 @@
 				border-radius: 18px;
 			}
 
+			#sentenceAnswer {
+				min-height: 110px;
+				margin: 25px 0;
+				padding: 15px;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				column-gap: 4px;
+				row-gap: 6px;
+				background: #ffffff;
+				border: 2px dashed #4385d1;
+				border-radius: 10px;
+			}
+
+			.sentence-word {
+				font-size: 20px;
+				padding: 8px 12px;
+				margin: 5px;
+				min-width: 45px;
+				border-radius: 8px;
+				cursor: grab;
+				background: #ffffff;
+				color: #000000;
+				border: 1px solid #b5b5b5;
+				border: 1px solid #d0d0d0;
+				border-bottom: 4px solid #b8b8b8;
+				border-left: 2px solid #c5c5c5;
+				border-right: 2px solid #c5c5c5;
+				border-top: 1px solid #e0e0e0;
+				transition: opacity 600ms ease-in;
+			}
+
+			.sentence-word.fade-out {
+				opacity: 0.1;
+			}
+
+			#sentenceAnswer.finished-sentence {
+				justify-content: center;
+				font-size: 24px;
+				font-weight: 500;
+			}
+
+			#sentenceAnswer.finished-sentence .sentence-final-text {
+				animation: sentenceFadeIn 200ms ease-in;
+			}
+
+			@keyframes sentenceFadeIn {
+				from {
+					opacity: 0;
+				}
+				to {
+					opacity: 1;
+				}
+			}
+
+			.sentence-word-placeholder {
+				color: transparent;
+				background: transparent;
+				cursor: default;
+			}
+
+			#germanSentence {
+				font-size: 22px;
+				font-weight: 500;
+				color: white;
+				margin-bottom: 20px;
+				/* background: gray; */
+				/* background: #0077cc; */
+				background: #1d70b8;
+				padding: 14px 18px;
+				border-radius: 10px;
+				letter-spacing: 0.03em;
+			}
+
 			.columns {
 				display: grid;
 				grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -219,10 +293,22 @@
 				position: relative;
 			}
 
-			#settingsOverlay #toggleSavedPairsButton {
+			#settingsOverlay #openSavedPairsButton {
 				position: absolute;
 				top: 0;
 				left: 0;
+				width: 50px;
+				height: 50px;
+				opacity: 0;
+				border: none;
+				background: transparent;
+				cursor: pointer;
+			}
+
+			#settingsOverlay #closeSavedPairsButton {
+				position: absolute;
+				top: 0;
+				right: 0;
 				width: 50px;
 				height: 50px;
 				opacity: 0;
@@ -277,12 +363,33 @@
 				border: 1px solid #b8d5f2;
 				border-radius: 8px;
 				cursor: pointer;
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 12px;
 			}
 
-			#difficultModeCheckbox {
+			#difficultModeCheckbox,
+			#sentenceExerciseCheckbox {
 				transform: scale(2.2);
 				margin-left: 10px;
 				margin-right: 26px;
+			}
+
+			#checkSentenceButton {
+				display: none;
+				margin: 38px auto 0;
+				padding: 12px 30px;
+				font-size: 20px;
+				font-weight: 600;
+				color: #ffffff;
+				background: #55ad70;
+				border: 1px solid #489b61;
+				border-bottom: 4px solid #3e8e56;
+				border-left: 2px solid #489b61;
+				border-right: 2px solid #489b61;
+				border-top: 1px solid #83c496;
+				border-radius: 10px;
+				cursor: pointer;
 			}
 
 			@media (max-width: 600px) {
@@ -348,6 +455,10 @@
 				#settingsButton {
 					margin-bottom: 14px;
 				}
+
+				.sentence-word {
+					touch-action: none;
+				}
 			}
 		</style>
 	</head>
@@ -373,6 +484,11 @@
 			<div id="categoryFilters"></div>
 
 			<section class="game-box" aria-label="Word Match Spiel">
+				<div id="sentenceExercise" style="display: none">
+					<div id="germanSentence"></div>
+					<div id="sentenceAnswer"></div>
+					<div id="sentenceWords"></div>
+				</div>
 				<div class="columns">
 					<div
 						class="column"
@@ -387,6 +503,7 @@
 				</div>
 				<div id="wrongList"></div>
 			</section>
+			<button type="button" id="checkSentenceButton">Überprüfen</button>
 
 			<button id="restartButton" type="button">Noch eine Runde?</button>
 			<button id="newSelectionButton" type="button" style="display: none">
@@ -414,6 +531,18 @@
 								abwählen. Sobald du eine einzelne Kategorie auswählst, wird
 								„Alle Kategorien“ automatisch abgewählt.
 							</li>
+							<li>
+								<strong>Weitere Funktionen:</strong>
+								Findest du unter Einstellungen
+								<span style="font-size: 22px">⚙</span>. Diese sind:
+								<br /><strong>"Nur schwierige Wortpaare lernen"</strong> Wenn
+								ein Wortpaar nicht gefunden wurde, kommt es zu den schwierigen
+								Wortpaaren. Erst wenn sie dann 3 x hintereinander richtig
+								gewählt wurden, fliegen sie wieder aus dem schwierigen Bereich
+								raus.<br /><strong>"Satzbau üben"</strong> Aus den einzelnen
+								Wortteilen, muß der richtige Satz gebildet werden. Der nächste
+								Satz kommt erst, wenn der Satz richtig war.
+							</li>
 						</ul>
 					</div>
 
@@ -430,12 +559,19 @@
 				aria-labelledby="settingsTitle"
 			>
 				<div class="help-window">
-					<button type="button" id="toggleSavedPairsButton"></button>
+					<button type="button" id="openSavedPairsButton"></button>
+					<button type="button" id="closeSavedPairsButton"></button>
 					<h3 id="settingsTitle">Einstellungen für neue Funktion</h3>
-					<label id="difficultModeLabel">
-						<input type="checkbox" id="difficultModeCheckbox" />
-						Nur schwierige Wortpaare lernen
-					</label>
+					<div id="difficultModeLabel">
+						<label>
+							<input type="checkbox" id="difficultModeCheckbox" />
+							Nur schwierige Wortpaare lernen
+						</label>
+						<label>
+							<input type="checkbox" id="sentenceExerciseCheckbox" />
+							Satzbau üben
+						</label>
+					</div>
 					<div id="savedPairsList"></div>
 
 					<button type="button" id="closeSettingsButton" class="help-close">
@@ -446,6 +582,13 @@
 		</main>
 
 		<script>
+			const wordPairsVersion = "französisch_1";
+			const savedVersion = localStorage.getItem("wordPairsVersion");
+
+			if (savedVersion !== wordPairsVersion) {
+				localStorage.removeItem("difficultWordPairs");
+				localStorage.setItem("wordPairsVersion", wordPairsVersion);
+			}
 			const wordPairs = [
 				{ fr: "Bon voyage !", de: "Gute Reise!", category: "Reisen" },
 				{ fr: "je m'appelle", de: "ich heiße", category: "Begrüßung" },
@@ -527,6 +670,11 @@
 				{
 					fr: "Comment vous appelez-vous ?",
 					de: "Wie heißen Sie ?",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Bonjour, j'espère que vous allez bien.",
+					de: "Hallo, ich hoffe, es geht euch gut.",
 					category: "Begrüßung",
 				},
 				{
@@ -812,8 +960,8 @@
 			const closeSettingsButton = document.getElementById(
 				"closeSettingsButton",
 			);
-			const toggleSavedPairsButton = document.getElementById(
-				"toggleSavedPairsButton",
+			const openSavedPairsButton = document.getElementById(
+				"openSavedPairsButton",
 			);
 
 			const difficultModeCheckbox = document.getElementById(
@@ -832,6 +980,584 @@
 				startRound();
 			});
 
+			const sentenceExerciseCheckbox = document.getElementById(
+				"sentenceExerciseCheckbox",
+			);
+
+			difficultModeCheckbox.addEventListener("change", () => {
+				if (difficultModeCheckbox.checked) {
+					sentenceExerciseCheckbox.checked = false;
+					sentenceExerciseCheckbox.dispatchEvent(new Event("change"));
+				}
+			});
+			let selectedPair = null;
+			function loadNextSentence() {
+				const sentenceAnswer = document.getElementById("sentenceAnswer");
+				const sentenceWords = document.getElementById("sentenceWords");
+
+				sentenceAnswer.replaceChildren();
+				sentenceAnswer.style.backgroundColor = "";
+				sentenceAnswer.style.border = "";
+
+				const savedPairs = JSON.parse(
+					localStorage.getItem("difficultWordPairs") || "[]",
+				);
+
+				const suitablePairs = savedPairs.filter((pair) => {
+					const words = pair.fr.trim().split(/\s+/);
+					return pair.counter > 0 && words.length > 2;
+				});
+
+				sentenceWords.replaceChildren();
+
+				if (suitablePairs.length > 0) {
+					selectedPair =
+						suitablePairs[Math.floor(Math.random() * suitablePairs.length)];
+
+					document.getElementById("germanSentence").textContent =
+						selectedPair.de;
+
+					const tokens =
+						selectedPair.fr.match(
+							/\d+|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*|[.,!?;:…€-]/gu,
+						) || [];
+
+					shuffled(tokens).forEach((word) => {
+						const button = document.createElement("button");
+						button.type = "button";
+						button.textContent = word;
+						button.draggable = true;
+						button.className = "sentence-word";
+						sentenceWords.appendChild(button);
+					});
+				} else {
+					selectedPair = null;
+					document.getElementById("germanSentence").textContent =
+						"Keine geeigneten schwierigen Sätze vorhanden.";
+				}
+			}
+			function loadNextSentence() {
+				const sentenceAnswer = document.getElementById("sentenceAnswer");
+				const sentenceWords = document.getElementById("sentenceWords");
+
+				sentenceAnswer.replaceChildren();
+				sentenceAnswer.style.backgroundColor = "";
+				sentenceAnswer.style.border = "";
+
+				const savedPairs = JSON.parse(
+					localStorage.getItem("difficultWordPairs") || "[]",
+				);
+
+				const suitablePairs = savedPairs.filter((pair) => {
+					const words = pair.fr.trim().split(/\s+/);
+					return pair.counter > 0 && words.length > 2;
+				});
+
+				sentenceWords.replaceChildren();
+
+				if (suitablePairs.length > 0) {
+					selectedPair =
+						suitablePairs[Math.floor(Math.random() * suitablePairs.length)];
+
+					document.getElementById("germanSentence").textContent =
+						selectedPair.de;
+
+					const tokens =
+						selectedPair.fr.match(
+							/\d+|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*|[.,!?;:…€-]/gu,
+						) || [];
+
+					shuffled(tokens).forEach((word) => {
+						const button = document.createElement("button");
+						button.type = "button";
+						button.textContent = word;
+						button.draggable = true;
+						button.className = "sentence-word";
+						sentenceWords.appendChild(button);
+					});
+				} else {
+					selectedPair = null;
+					document.getElementById("germanSentence").textContent =
+						"Keine geeigneten schwierigen Sätze vorhanden.";
+				}
+			}
+			sentenceExerciseCheckbox.addEventListener("change", () => {
+				if (sentenceExerciseCheckbox.checked) {
+					difficultModeCheckbox.checked = false;
+					loadNextSentence();
+				}
+
+				document.querySelector(".columns").style.display =
+					sentenceExerciseCheckbox.checked ? "none" : "";
+
+				document.getElementById("wrongList").style.display =
+					sentenceExerciseCheckbox.checked ? "none" : "";
+
+				document.getElementById("sentenceExercise").style.display =
+					sentenceExerciseCheckbox.checked ? "" : "none";
+				document.getElementById("headingText").textContent =
+					sentenceExerciseCheckbox.checked
+						? "Satzbau üben"
+						: "Wortpaare finden";
+				document.getElementById("categoryFilters").style.display =
+					sentenceExerciseCheckbox.checked ? "none" : "";
+				if (
+					!sentenceExerciseCheckbox.checked &&
+					!difficultModeCheckbox.checked
+				) {
+					startRound();
+				}
+				document.getElementById("checkSentenceButton").style.display =
+					sentenceExerciseCheckbox.checked ? "block" : "none";
+				document.getElementById("restartButton").style.display = "none";
+			});
+
+			let sentencePlaceholder = null;
+			let sourcePlaceholder = null;
+			let draggedWord = null;
+			let draggedWordDisplay = "";
+			let sentenceRows = [];
+
+			let touchDraggedWord = null;
+			let touchPlaceholder = null;
+			let touchSourcePlaceholder = null;
+
+			document
+				.getElementById("sentenceWords")
+				.addEventListener("dragstart", (event) => {
+					if (
+						event.target.classList.contains("sentence-word") &&
+						!event.target.classList.contains("sentence-word-placeholder")
+					) {
+						draggedWord = event.target;
+						draggedWordDisplay = draggedWord.style.display;
+						event.dataTransfer.setData("text/plain", "");
+
+						sentenceRows = [];
+
+						const words = [
+							...sentenceAnswer.querySelectorAll(".sentence-word"),
+						];
+
+						words.forEach((word) => {
+							const rect = word.getBoundingClientRect();
+
+							let row = sentenceRows.find(
+								(r) => Math.abs(r.top - rect.top) < 5,
+							);
+
+							if (!row) {
+								row = {
+									top: rect.top,
+									bottom: rect.bottom,
+									words: [],
+								};
+								sentenceRows.push(row);
+							}
+
+							row.words.push({ word, rect });
+						});
+					}
+				});
+
+			const sentenceAnswer = document.getElementById("sentenceAnswer");
+			document
+				.getElementById("checkSentenceButton")
+				.addEventListener("click", () => {
+					const checkButton = document.getElementById("checkSentenceButton");
+
+					// Wenn "Weiter" geklickt wurde
+					if (checkButton.dataset.mode === "next") {
+						loadNextSentence();
+
+						checkButton.textContent = "Überprüfen";
+						checkButton.dataset.mode = "check";
+
+						// Grüne Button-Farbe wiederherstellen
+						checkButton.style.backgroundColor = "";
+						checkButton.style.borderColor = "";
+						checkButton.style.borderBottomColor = "";
+						checkButton.style.borderTopColor = "";
+
+						return;
+					}
+
+					if (!selectedPair) return;
+
+					const answerTokens = [
+						...sentenceAnswer.querySelectorAll(".sentence-word"),
+					].map((word) => word.textContent);
+
+					const correctTokens =
+						selectedPair.fr.match(
+							/\d+|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*|[.,!?;:…€-]/gu,
+						) || [];
+
+					const isCorrect =
+						answerTokens.length === correctTokens.length &&
+						answerTokens.every((word, index) => word === correctTokens[index]);
+
+					sentenceAnswer.style.backgroundColor = isCorrect
+						? "#a5e6b0"
+						: "#f3aaaa";
+
+					sentenceAnswer.style.border = isCorrect
+						? "2px solid #25943c"
+						: "2px solid #cf3333";
+
+					if (isCorrect) {
+						const words = sentenceAnswer.querySelectorAll(".sentence-word");
+
+						let remainingWords = words.length;
+
+						words.forEach((word) => {
+							word.addEventListener(
+								"transitionend",
+								(event) => {
+									if (event.propertyName !== "opacity") return;
+
+									remainingWords--;
+
+									if (remainingWords === 0) {
+										sentenceAnswer.classList.add("finished-sentence");
+
+										const finalSentence = document.createElement("span");
+										finalSentence.className = "sentence-final-text";
+										finalSentence.textContent = selectedPair.fr;
+
+										sentenceAnswer.replaceChildren(finalSentence);
+
+										checkButton.textContent = "Weiter";
+										checkButton.dataset.mode = "next";
+
+										// Blauer Button
+										checkButton.style.backgroundColor = "#4385d1";
+										checkButton.style.borderColor = "#3674b5";
+										checkButton.style.borderBottomColor = "#2f65a0";
+										checkButton.style.borderTopColor = "#6da0dc";
+									}
+								},
+								{ once: true },
+							);
+
+							word.classList.add("fade-out");
+						});
+					}
+				});
+
+			sentenceAnswer.addEventListener("dragstart", (event) => {
+				if (event.target.classList.contains("sentence-word")) {
+					draggedWord = event.target;
+					draggedWordDisplay = draggedWord.style.display;
+					event.dataTransfer.setData("text/plain", "");
+
+					sentenceRows = [];
+
+					const words = [
+						...sentenceAnswer.querySelectorAll(".sentence-word"),
+					].filter((word) => word !== draggedWord);
+
+					words.forEach((word) => {
+						const rect = word.getBoundingClientRect();
+
+						let row = sentenceRows.find((r) => Math.abs(r.top - rect.top) < 5);
+
+						if (!row) {
+							row = {
+								top: rect.top,
+								bottom: rect.bottom,
+								words: [],
+							};
+							sentenceRows.push(row);
+						}
+
+						row.words.push({ word, rect });
+					});
+				}
+			});
+
+			sentenceAnswer.addEventListener("dragover", (event) => {
+				event.preventDefault();
+
+				if (!draggedWord) return;
+
+				// Platzhalter beim ersten Eintritt ins Antwortfeld erzeugen
+				if (!sentencePlaceholder) {
+					const rect = draggedWord.getBoundingClientRect();
+					const style = getComputedStyle(draggedWord);
+
+					sentencePlaceholder = document.createElement("span");
+					sentencePlaceholder.style.width = rect.width + "px";
+					sentencePlaceholder.style.height = rect.height + "px";
+					sentencePlaceholder.style.margin = style.margin;
+					sentencePlaceholder.style.display = "inline-block";
+					sentencePlaceholder.style.boxSizing = "border-box";
+					sentencePlaceholder.style.border = "2px dashed #4385d1";
+					sentencePlaceholder.style.borderRadius = "8px";
+					sentencePlaceholder.style.background = "#dceeff";
+
+					// Nur beim Ziehen aus der unteren Wortauswahl einen Klon erzeugen
+					if (
+						draggedWord.parentElement ===
+						document.getElementById("sentenceWords")
+					) {
+						sourcePlaceholder = draggedWord.cloneNode(false);
+						sourcePlaceholder.textContent = draggedWord.textContent;
+						sourcePlaceholder.classList.add("sentence-word-placeholder");
+						sourcePlaceholder.draggable = false;
+
+						draggedWord.parentNode.insertBefore(sourcePlaceholder, draggedWord);
+					}
+
+					draggedWord.style.display = "none";
+				}
+
+				const words = [
+					...sentenceAnswer.querySelectorAll(".sentence-word"),
+				].filter((word) => word !== draggedWord);
+
+				if (words.length === 0) {
+					sentenceAnswer.appendChild(sentencePlaceholder);
+					return;
+				}
+
+				// Passende Zeile anhand der Höhe bestimmen
+				const row = sentenceRows.reduce(
+					(best, current) => {
+						const distance = Math.max(
+							current.top - event.clientY,
+							0,
+							event.clientY - current.bottom,
+						);
+
+						return distance < best.distance ? { row: current, distance } : best;
+					},
+					{ row: sentenceRows[0], distance: Infinity },
+				).row;
+
+				// Innerhalb der Zeile horizontal auswerten
+				const target = row.words.find(
+					(item) => event.clientX < item.rect.left + item.rect.width / 2,
+				);
+
+				let referenceNode;
+
+				if (target) {
+					referenceNode = target.word;
+				} else {
+					const lastWord = row.words[row.words.length - 1].word;
+					referenceNode = lastWord.nextSibling;
+				}
+
+				if (referenceNode !== sentencePlaceholder) {
+					sentenceAnswer.insertBefore(sentencePlaceholder, referenceNode);
+				}
+			});
+
+			let touchDraggedWordDisplay = "";
+
+			function handleSentenceTouchStart(event) {
+				const word = event.target.closest(".sentence-word");
+
+				if (!word || word.classList.contains("sentence-word-placeholder"))
+					return;
+
+				//event.preventDefault();
+				touchDraggedWord = word;
+				touchDraggedWordDisplay = word.style.display;
+			}
+
+			document
+				.getElementById("sentenceWords")
+				.addEventListener("touchstart", handleSentenceTouchStart, {
+					passive: false,
+				});
+
+			sentenceAnswer.addEventListener("touchstart", handleSentenceTouchStart, {
+				passive: false,
+			});
+
+			document.addEventListener(
+				"touchmove",
+				(event) => {
+					if (!touchDraggedWord) return;
+
+					event.preventDefault();
+
+					const touch = event.touches[0];
+
+					if (!touchPlaceholder) {
+						const rect = touchDraggedWord.getBoundingClientRect();
+						const style = getComputedStyle(touchDraggedWord);
+
+						touchPlaceholder = document.createElement("span");
+						touchPlaceholder.style.width = rect.width + "px";
+						touchPlaceholder.style.height = rect.height + "px";
+						touchPlaceholder.style.margin = style.margin;
+						touchPlaceholder.style.display = "inline-block";
+						touchPlaceholder.style.boxSizing = "border-box";
+						touchPlaceholder.style.border = "2px dashed #4385d1";
+						touchPlaceholder.style.borderRadius = "8px";
+						touchPlaceholder.style.background = "#dceeff";
+
+						if (
+							touchDraggedWord.parentElement ===
+							document.getElementById("sentenceWords")
+						) {
+							touchSourcePlaceholder = touchDraggedWord.cloneNode(false);
+							touchSourcePlaceholder.classList.add("sentence-word-placeholder");
+							touchSourcePlaceholder.draggable = false;
+
+							touchDraggedWord.parentNode.insertBefore(
+								touchSourcePlaceholder,
+								touchDraggedWord,
+							);
+						}
+
+						touchDraggedWord.style.display = "none";
+					}
+
+					const words = [
+						...sentenceAnswer.querySelectorAll(".sentence-word"),
+					].filter((word) => word !== touchDraggedWord);
+
+					if (words.length === 0) {
+						sentenceAnswer.appendChild(touchPlaceholder);
+						return;
+					}
+
+					const rows = [];
+
+					words.forEach((word) => {
+						const rect = word.getBoundingClientRect();
+
+						let row = rows.find((r) => Math.abs(r.top - rect.top) < 5);
+
+						if (!row) {
+							row = { top: rect.top, bottom: rect.bottom, words: [] };
+							rows.push(row);
+						}
+
+						row.bottom = Math.max(row.bottom, rect.bottom);
+						row.words.push({ word, rect });
+					});
+
+					const row = rows.reduce(
+						(best, current) => {
+							const distance = Math.max(
+								current.top - touch.clientY,
+								0,
+								touch.clientY - current.bottom,
+							);
+
+							return distance < best.distance
+								? { row: current, distance }
+								: best;
+						},
+						{ row: rows[0], distance: Infinity },
+					).row;
+
+					const target = row.words.find(
+						(item) => touch.clientX < item.rect.left + item.rect.width / 2,
+					);
+
+					const referenceNode = target
+						? target.word
+						: row.words[row.words.length - 1].word.nextSibling;
+
+					if (referenceNode !== touchPlaceholder) {
+						sentenceAnswer.insertBefore(touchPlaceholder, referenceNode);
+					}
+				},
+				{ passive: false },
+			);
+
+			function handleSentenceTouchEnd() {
+				if (!touchDraggedWord) return;
+
+				if (touchPlaceholder) {
+					sentenceAnswer.insertBefore(touchDraggedWord, touchPlaceholder);
+					touchPlaceholder.remove();
+				}
+
+				if (touchSourcePlaceholder) {
+					touchSourcePlaceholder.remove();
+				}
+
+				touchDraggedWord.style.display = touchDraggedWordDisplay;
+
+				touchDraggedWord = null;
+				touchPlaceholder = null;
+				touchSourcePlaceholder = null;
+			}
+
+			document.addEventListener("touchend", handleSentenceTouchEnd);
+			document.addEventListener("touchcancel", handleSentenceTouchEnd);
+
+			sentenceAnswer.addEventListener("drop", (event) => {
+				event.preventDefault();
+
+				if (!draggedWord) return;
+
+				if (sentencePlaceholder) {
+					sentenceAnswer.insertBefore(draggedWord, sentencePlaceholder);
+					sentencePlaceholder.remove();
+				} else {
+					sentenceAnswer.appendChild(draggedWord);
+				}
+
+				draggedWord.style.display = draggedWordDisplay;
+
+				sentencePlaceholder = null;
+
+				// Den Klon behalten, wenn das Wort abgelegt wurde
+				sourcePlaceholder = null;
+
+				draggedWord = null;
+			});
+
+			// Aufräumen, falls ein Ziehvorgang abgebrochen wird
+			function resetSentenceDrag() {
+				if (sentencePlaceholder) {
+					sentencePlaceholder.remove();
+					sentencePlaceholder = null;
+				}
+
+				if (sourcePlaceholder) {
+					sourcePlaceholder.remove();
+					sourcePlaceholder = null;
+				}
+
+				if (draggedWord) {
+					draggedWord.style.display = draggedWordDisplay;
+					draggedWord = null;
+				}
+			}
+
+			document
+				.getElementById("sentenceWords")
+				.addEventListener("dragend", resetSentenceDrag);
+
+			sentenceAnswer.addEventListener("dragend", resetSentenceDrag);
+
+			document
+				.getElementById("sentenceWords")
+				.addEventListener("click", (event) => {
+					const word = event.target.closest(".sentence-word");
+
+					if (!word || word.classList.contains("sentence-word-placeholder"))
+						return;
+
+					const placeholder = word.cloneNode(false);
+					placeholder.textContent = word.textContent;
+					placeholder.classList.add("sentence-word-placeholder");
+					placeholder.draggable = false;
+
+					word.parentNode.insertBefore(placeholder, word);
+
+					sentenceAnswer.appendChild(word);
+				});
+
 			let clickTimer = null;
 			let savedPairsVisible = false;
 
@@ -846,21 +1572,16 @@
 				settingsOverlay.classList.add("hidden");
 			});
 
-			// Unsichtbaren Button steuern
-			toggleSavedPairsButton.addEventListener("click", () => {
-				if (clickTimer !== null) {
-					clearTimeout(clickTimer);
-					clickTimer = null;
+			// Wortliste über einfachen Klick steuern
+			openSavedPairsButton.addEventListener("click", () => {
+				document.getElementById("savedWordPairs").style.display = "";
+				savedPairsVisible = true;
+			});
 
-					document.getElementById("savedWordPairs").style.display = "";
-					savedPairsVisible = true;
-				} else {
-					clickTimer = setTimeout(() => {
-						document.getElementById("savedWordPairs").style.display = "none";
-						savedPairsVisible = false;
-						clickTimer = null;
-					}, 300);
-				}
+			// Wortliste über einfachen Klick schließen
+			closeSavedPairsButton.addEventListener("click", () => {
+				document.getElementById("savedWordPairs").style.display = "none";
+				savedPairsVisible = false;
 			});
 
 			function createCategoryFilters() {
