@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Französisch – Vokabeltrainer</title>
+
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				padding: 20px;
+				font-family: Arial, sans-serif;
+				background: #f3f4f6;
+				color: #333;
+			}
+
+			.container {
+				max-width: 850px;
+				margin: 0 auto;
+			}
+
+			h1 {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 28px;
+				font-size: 24px;
+			}
+
+			.display {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+
+			.word-box {
+				height: 190px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				text-align: center;
+				padding: 20px;
+				border-radius: 12px;
+				font-size: clamp(22px, 4vw, 34px);
+				font-weight: bold;
+				line-height: 1.4;
+				overflow-wrap: anywhere;
+			}
+
+			.top {
+				background: #dceaff;
+				color: #183c68;
+			}
+
+			.bottom {
+				background: #fff0d6;
+				color: #68451b;
+			}
+
+			.settings {
+				margin-top: 25px;
+				padding: 20px;
+				background: white;
+				border-radius: 12px;
+			}
+
+			.duration-label {
+				display: flex;
+				justify-content: space-between;
+				margin-bottom: 12px;
+			}
+
+			input[type="range"] {
+				width: 100%;
+				height: 8px;
+				margin: 16px 0;
+				cursor: pointer;
+				appearance: none;
+				-webkit-appearance: none;
+				background: linear-gradient(
+					to right,
+					#3478c8 0%,
+					#3478c8 var(--slider-progress),
+					#c5d5e8 var(--slider-progress),
+					#c5d5e8 100%
+				);
+				border-radius: 5px;
+			}
+
+			/* Schiebeknopf */
+			input[type="range"]::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				appearance: none;
+				width: 24px;
+				height: 24px;
+				border-radius: 50%;
+				background: #3478c8;
+				border: 3px solid white;
+				box-shadow: 0 1px 5px #777;
+				cursor: grab;
+			}
+
+			input[type="range"]::-webkit-slider-thumb:active {
+				cursor: grabbing;
+				background: #245c9e;
+			}
+
+			.actual-time {
+				text-align: center;
+				margin-top: 0px;
+				font-size: 14px;
+				color: #666;
+			}
+
+			.buttons {
+				display: flex;
+				justify-content: center;
+				gap: 12px;
+				margin-top: 22px;
+				flex-wrap: wrap;
+			}
+
+			button {
+				border: none;
+				border-radius: 8px;
+				padding: 12px 25px;
+				font-size: 16px;
+				cursor: pointer;
+				background: #3478c8;
+				color: white;
+			}
+
+			button:hover {
+				background: #245c9e;
+			}
+
+			.play-pause-button {
+				width: 54px;
+				height: 54px;
+				border-radius: 50%;
+				border: none;
+				background: #424242;
+				color: white;
+				font-size: 36px;
+				font-weight: 900;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0;
+			}
+
+			.play-pause-button:hover {
+				background: #6d6c6c;
+				border: 4px solid #343434;
+			}
+
+			.status {
+				text-align: center;
+				margin-top: 18px;
+				font-size: 14px;
+				color: #777;
+				display: none;
+			}
+
+			.progress-container {
+				margin-top: 20px;
+			}
+
+			.progress-info {
+				display: flex;
+				justify-content: space-between;
+				font-size: 14px;
+				margin-bottom: 8px;
+			}
+
+			.progress-track {
+				height: 12px;
+				background: #ddd;
+				border-radius: 10px;
+				overflow: hidden;
+			}
+
+			#progressBar {
+				height: 100%;
+				width: 0%;
+				background: #438c60;
+				border-radius: 10px;
+				transition: width 0.3s;
+			}
+
+			.flags {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 12px;
+				margin-top: 0;
+			}
+
+			.flag-arrow {
+				line-height: 20px;
+			}
+
+			@media (max-width: 500px) {
+				body {
+					padding: 10px;
+				}
+
+				.word-box {
+					height: 170px;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div class="container">
+			<h1>
+				Anzeigemodus
+				<span class="flags">
+					<svg viewBox="0 0 30 20" width="30" height="20">
+						<rect width="10" height="20" fill="#002395" />
+						<rect x="10" width="10" height="20" fill="#ffffff" />
+						<rect x="20" width="10" height="20" fill="#ed2939" />
+					</svg>
+
+					<span class="flag-arrow">↔</span>
+
+					<svg viewBox="0 0 30 20" width="30" height="20">
+						<rect width="30" height="20" fill="#000000" />
+						<rect y="6.67" width="30" height="6.66" fill="#dd0000" />
+						<rect y="13.33" width="30" height="6.67" fill="#ffce00" />
+					</svg>
+				</span>
+			</h1>
+
+			<div class="display">
+				<div class="word-box top" id="topText">Bereit?</div>
+
+				<div class="word-box bottom" id="bottomText">
+					Starte den Vokabeltrainer!
+				</div>
+			</div>
+
+			<div class="progress-container">
+				<div class="progress-info">
+					<span>Fortschritt</span>
+					<span id="progressText">0 / 0</span>
+				</div>
+				<div class="progress-track">
+					<div id="progressBar"></div>
+				</div>
+			</div>
+
+			<div class="settings">
+				<div class="duration-label">
+					<strong>Grundzeit</strong>
+					<div class="actual-time" id="actualTime">Anzeigedauer: –</div>
+					<strong id="sliderValue">5 Sekunden</strong>
+				</div>
+
+				<input
+					type="range"
+					id="durationSlider"
+					min="2"
+					max="8"
+					value="3"
+					step="1"
+				/>
+
+				<div class="buttons">
+					<button id="playPauseButton" class="play-pause-button">
+						<svg id="playIcon" viewBox="0 0 24 24" width="30" height="30">
+							<path d="M5 2 L23 12 L5 22 Z" fill="white" />
+						</svg>
+					</button>
+				</div>
+
+				<div class="status" id="status">Bereit zum Starten</div>
+			</div>
+		</div>
+
+		<script>
+			const vokabeln = [
+				// { fr: "la fenêtre", de: "das Fenster", category: [] },
+				// { fr: "la maison", de: "das Haus", category: [] },
+				// { fr: "le jardin", de: "der Garten", category: [] },
+				// { fr: "la voiture", de: "das Auto", category: [] },
+				// { fr: "apprendre", de: "lernen", category: [] },
+				// { fr: "la cuisine", de: "die Küche", category: [] },
+				// { fr: "le pain", de: "das Brot", category: [] },
+				// { fr: "le fromage", de: "der Käse", category: [] },
+				// { fr: "la bouteille", de: "die Flasche", category: [] },
+				// { fr: "le magasin", de: "das Geschäft", category: [] },
+				// { fr: "la promenade", de: "der Spaziergang", category: [] },
+				// { fr: "la montagne", de: "der Berg", category: [] },
+				// { fr: "le soleil", de: "die Sonne", category: [] },
+				// { fr: "la pluie", de: "der Regen", category: [] },
+				// { fr: "le voyage", de: "die Reise", category: [] },
+				// { fr: "la journée", de: "der Tag", category: [] },
+				// { fr: "se dépêcher", de: "sich beeilen", category: [] },
+				// { fr: "avoir besoin de", de: "brauchen", category: [] },
+
+				// // Längere Ausdrücke
+
+				// { fr: "faire les courses", de: "einkaufen gehen", category: [] },
+				// { fr: "prendre son petit-déjeuner", de: "frühstücken", category: [] },
+				// {
+				// 	fr: "avoir envie de quelque chose",
+				// 	de: "Lust auf etwas haben",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "se promener dans le jardin",
+				// 	de: "im Garten spazieren gehen",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "passer une bonne soirée",
+				// 	de: "einen schönen Abend verbringen",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "il fait très beau aujourd'hui",
+				// 	de: "heute ist das Wetter sehr schön",
+				// 	category: [],
+				// },
+
+				// // Ganze Sätze
+
+				// {
+				// 	fr: "Quand j'étais petit, je jouais souvent dans le jardin.",
+				// 	de: "Als ich klein war, spielte ich oft im Garten.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Nous sommes allés au restaurant hier soir.",
+				// 	de: "Wir sind gestern Abend ins Restaurant gegangen.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Je voudrais une baguette tradition, s'il vous plaît.",
+				// 	de: "Ich hätte gerne ein traditionelles Baguette, bitte.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Est-ce que tu peux me passer le pain, s'il te plaît ?",
+				// 	de: "Kannst du mir bitte das Brot reichen?",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "J'apprends le français depuis trois ans.",
+				// 	de: "Ich lerne seit drei Jahren Französisch.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Le week-end dernier, nous avons fait une longue promenade.",
+				// 	de: "Letztes Wochenende haben wir einen langen Spaziergang gemacht.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Il faut que je fasse les courses avant de rentrer à la maison.",
+				// 	de: "Ich muss einkaufen, bevor ich nach Hause gehe.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Nous aimerions passer quelques jours en Alsace pendant les vacances.",
+				// 	de: "Wir würden gerne während der Ferien ein paar Tage im Elsass verbringen.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Quand il faisait beau, nous mangions souvent sur la terrasse.",
+				// 	de: "Wenn das Wetter schön war, aßen wir oft auf der Terrasse.",
+				// 	category: [],
+				// },
+				// {
+				// 	fr: "Après le déjeuner, nous avons bu un café dans le jardin.",
+				// 	de: "Nach dem Mittagessen haben wir einen Kaffee im Garten getrunken.",
+				// 	category: [],
+				// },
+
+				{
+					fr: "Comment ça s'ecrit ?",
+					de: "Wie schreibt man das?",
+					category: "Kommunikation",
+				},
+				{
+					fr: "Je suis allemand.",
+					de: "Ich bin Deutscher.",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{
+					fr: "Vous allez bien ?",
+					de: "Geht es Ihnen gut?",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{
+					fr: "Vous habitez où ?",
+					de: "Wo wohnen Sie?",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{ fr: "être en vacances", de: "im Urlaub sein", category: "Reisen" },
+				{
+					fr: "j'aime beaucoup",
+					de: "ich liebe sehr",
+					category: "Kommunikation",
+				},
+				{
+					fr: "Vous êtes en vacances ?",
+					de: "Seid ihr im Urlaub?",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{
+					fr: "Ça vous intéresse ?",
+					de: "Interessiert Sie das?",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{ fr: "Mais si !", de: "Doch!", category: "Kommunikation" },
+				{
+					fr: "D'accord !",
+					de: "Einverstanden!",
+					category: ["Begrüßung", "Kommunikation", "Reisen"],
+				},
+				{
+					fr: "Oui, ça va, et vous ?",
+					de: "Ja, mir geht es gut, und Ihnen?",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Comment allez-vous ?",
+					de: "Wie geht es Ihnen?",
+					category: "Begrüßung",
+				},
+				{ fr: "Bien, merci.", de: "Gut, danke.", category: "Begrüßung" },
+				{
+					fr: "Très bien, merci.",
+					de: "Sehr gut, danke.",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Comment tu t'appelles ?",
+					de: "Wie heißt du?",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Comment vous appelez-vous ?",
+					de: "Wie heißen Sie ?",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Bonjour ! J'espère que vous allez bien !",
+					de: "Hallo! Ich hoffe, es geht euch gut!",
+					category: "Begrüßung",
+				},
+				{
+					fr: "Qu'est-ce que tu fais dans la vie ?",
+					de: "Was machst du beruflich?",
+					category: ["Begrüßung", "Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Quelle est votre profession ?",
+					de: "Was sind Sie von Beruf?",
+					category: ["Begrüßung", "Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "À quelle heure commences-tu à travailler ?",
+					de: "Um wie viel Uhr, fängst du mit der Arbeit an?",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Es-tu satisfait de ton travail ?",
+					de: "Bist du mit deiner Arbeit zufrieden?",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Qu'est-ce que vous faites comme travail ?",
+					de: "Was arbeiten Sie?",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Je suis infirmière.",
+					de: "Ich bin Krankenschwester.",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Je suis professeur dans un lycée.",
+					de: "Ich bin Lehrer am Gymnasium.",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Je travaille dans une maison de retraite.",
+					de: "Ich arbeite in einem Altenheim.",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Je suis enseignant.",
+					de: "Ich bin Lehrer.",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Je suis retraité.",
+					de: "Ich bin im Ruhestand.",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Moi je suis étudiante.",
+					de: "Ich bin Studentin.",
+					category: ["Begrüßung", "Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Quel est votre métier ?",
+					de: "Was ist Ihr Beruf?",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Dans quelle domaine travaillez-vous ?",
+					de: "In welchem Bereich arbeiten Sie?",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "C'est quoi ton boulot ?",
+					de: "Was ist dein Job?",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "L'année prochaine, je commencerai une formation continue.",
+					de: "Im nächsten Jahr, beginne ich eine Fortbildung.",
+					category: ["Kommunikation", "Arbeit"],
+				},
+				{
+					fr: "Vous désirez ?",
+					de: "Was möchten Sie? / Was wünschen Sie?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je voudrais deux baguettes, s'il vous plaît.",
+					de: "Ich möchte zwei Baguettes, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Voilà. Et avec ça ?",
+					de: "Hier bitte, sonst noch etwas?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "C'est combien, les pommes ?",
+					de: "Wie viel kosten die Äpfel?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Pas cher : 2,40€.",
+					de: "Günstig: 2,40 €.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Donc 500 g de pommes et un melon.",
+					de: "Also 500 g von den Äpfeln und eine Melone.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Et les tomates, elles sont bonnes ?",
+					de: "Und die Tomaten, schmecken die gut?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Garanti !",
+					de: "Garantiert!",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Et vous avez des pommes de terre ?",
+					de: "Und haben Sie Kartoffeln?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Ah non. Désolé.",
+					de: "Ach nein. Tut mir leid.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Alors, c'est tout. Ça fait combien ?",
+					de: "Also, das ist alles. Wie viel macht das?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Merci. Voilà.",
+					de: "Danke. Bitte schön.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Ça fait 12,35 €. Allez, douze, parce que c'est vous.",
+					de: "Das macht 12,35 €. Na gut, zwölf Euro, weil Sie es sind.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Merci, Monsieur, au revoir.",
+					de: "Danke, mein Herr, auf Wiedersehen.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Un kilo de pommes de terre, s'il vous plaît.",
+					de: "Ein Kilo Kartoffeln, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "C'est tout. Ça fait combien ?",
+					de: "Das ist alles. Wie viel macht das?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Vous avez de la salade fraîche ?",
+					de: "Haben Sie frischen Salat?",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je voudrais un croissant et deux pains au chocolat, s'il vous plaît.",
+					de: "Ich hätte gerne ein Croissant und zwei Schokobrötchen, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je voudrais deux baguettes traditionnelles et un pain aux raisins, s'il vous plaît.",
+					de: "Ich hätte gerne zwei traditionelle Baguettes und eine Schneckennudel, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je prends un kilo d'abricots.",
+					de: "Ich nehme ein Kilo Aprikosen.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Je prends aussi 500 g des bananes.",
+					de: "Ich nehme auch 500 g Bananen.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+				{
+					fr: "Un morceau d'emmental, s'il vous plaît.",
+					de: "Ein Stück Emmentaler, bitte.",
+					category: ["Einkauf", "auf dem Markt"],
+				},
+			];
+
+			// ==========================================
+			// PROGRAMMSTEUERUNG
+			// ==========================================
+
+			const topText = document.getElementById("topText");
+			const bottomText = document.getElementById("bottomText");
+
+			const slider = document.getElementById("durationSlider");
+			const sliderValue = document.getElementById("sliderValue");
+
+			const actualTime = document.getElementById("actualTime");
+			const status = document.getElementById("status");
+
+			const playPauseButton = document.getElementById("playPauseButton");
+
+			let timer = null;
+			let running = false;
+
+			let currentIndex = -1;
+			let lastIndex = -1;
+
+			let remainingTime = 0;
+			let startedAt = 0;
+
+			let shuffledIndices = [];
+			let currentPosition = 0;
+
+			const progressBar = document.getElementById("progressBar");
+			const progressText = document.getElementById("progressText");
+
+			// ==========================================
+			// ZUFÄLLIGE VOKABEL AUSWÄHLEN
+			// ==========================================
+
+			function showNextWord() {
+				clearTimeout(timer);
+
+				// Array vollständig durchlaufen?
+				if (currentPosition >= shuffledIndices.length) {
+					running = false;
+
+					topText.textContent = "Geschafft! 🎉";
+					bottomText.style.visibility = "visible";
+					bottomText.textContent = "Alle Vokabeln wurden angezeigt.";
+
+					status.textContent = "Durchlauf beendet";
+
+					// playPauseButton.textContent = "Pause";
+					playPauseButton.innerHTML = `
+    <svg viewBox="0 0 24 24" width="30" height="30">
+        <path d="M5 2 L23 12 L5 22 Z" fill="white"/>
+    </svg>
+`;
+
+					return;
+				}
+
+				currentIndex = shuffledIndices[currentPosition];
+
+				currentPosition++;
+
+				const pair = vokabeln[currentIndex];
+
+				// Zufällige Anzeigerichtung
+				if (Math.random() < 0.5) {
+					topText.textContent = pair.fr;
+					bottomText.textContent = pair.de;
+				} else {
+					topText.textContent = pair.de;
+					bottomText.textContent = pair.fr;
+				}
+
+				bottomText.style.color = "transparent";
+
+				updateProgress();
+
+				calculateDuration();
+
+				if (running) {
+					scheduleNext();
+				}
+			}
+
+			// ==========================================
+			// ANZEIGEDAUER BERECHNEN
+			// ==========================================
+
+			function calculateDuration() {
+				const baseTime = Number(slider.value);
+
+				if (currentIndex < 0) return;
+
+				const pair = vokabeln[currentIndex];
+
+				// Längere der beiden Übersetzungen verwenden
+
+				const characterCount = Math.max(pair.fr.length, pair.de.length);
+
+				// Grundfaktor 0,7; je 25 Zeichen etwa eine weitere Sekunde
+				// relativ zur eingestellten Grundzeit.
+
+				const factor = Math.min(3, 0.7 + characterCount / 25);
+
+				remainingTime = baseTime * factor * 1000;
+
+				actualTime.textContent =
+					"Anzeigedauer: " + (remainingTime / 1000).toFixed(1) + " sec";
+			}
+
+			// ==========================================
+			// AUTOMATISCH WEITERSCHALTEN
+			// ==========================================
+
+			function scheduleNext() {
+				clearTimeout(timer);
+
+				startedAt = Date.now();
+
+				// Zeit bis zur Übersetzung
+				const delay = remainingTime;
+
+				timer = setTimeout(() => {
+					bottomText.style.color = "#68451b";
+
+					const pair = vokabeln[currentIndex];
+
+					// Längere Textseite berücksichtigen
+					const characterCount = Math.max(pair.fr.length, pair.de.length);
+
+					// Sichtbarkeitsdauer der Übersetzung
+					const displayTime = Math.max(
+						3000,
+						Number(slider.value) * 1000 + characterCount * 150,
+					);
+
+					timer = setTimeout(() => {
+						showNextWord();
+					}, displayTime);
+				}, delay);
+			}
+
+			// ==========================================
+			// START / PAUSE / FORTSETZEN
+			// ==========================================
+
+			playPauseButton.addEventListener("click", () => {
+				if (running) {
+					clearTimeout(timer);
+
+					remainingTime -= Date.now() - startedAt;
+					remainingTime = Math.max(0, remainingTime);
+
+					running = false;
+
+					status.textContent = "Pause";
+					playPauseButton.innerHTML = `
+    <svg viewBox="0 0 24 24" width="30" height="30">
+        <path d="M5 2 L23 12 L5 22 Z" fill="white"/>
+    </svg>
+`;
+				} else {
+					running = true;
+
+					if (
+						currentPosition === 0 ||
+						currentPosition >= shuffledIndices.length
+					) {
+						prepareVokabeln();
+						showNextWord();
+					} else if (remainingTime <= 0) {
+						showNextWord();
+					} else {
+						scheduleNext();
+					}
+
+					status.textContent = "Wiedergabe läuft";
+					playPauseButton.innerHTML = `
+    <svg viewBox="0 0 24 24" width="30" height="30">
+        <rect x="4" y="2" width="6" height="20" rx="0" fill="white"/>
+        <rect x="14" y="2" width="6" height="20" rx="0" fill="white"/>
+    </svg>
+`;
+				}
+			});
+
+			// ==========================================
+			// SCHIEBEREGLER
+			// ==========================================
+
+			function updateSliderColor() {
+				const min = Number(slider.min);
+				const max = Number(slider.max);
+				const value = Number(slider.value);
+
+				const progress = ((value - min) / (max - min)) * 100;
+
+				slider.style.setProperty("--slider-progress", progress + "%");
+			}
+
+			sliderValue.textContent = slider.value + " Sekunden";
+			updateSliderColor();
+
+			slider.addEventListener("input", () => {
+				const value = Number(slider.value);
+
+				sliderValue.textContent = value + " Sekunden";
+				updateSliderColor();
+
+				if (currentIndex !== -1) {
+					calculateDuration();
+
+					if (running) {
+						scheduleNext();
+					}
+				}
+			});
+
+			function prepareVokabeln() {
+				shuffledIndices = vokabeln.map((_, index) => index);
+
+				// Zufällige Reihenfolge
+				for (let i = shuffledIndices.length - 1; i > 0; i--) {
+					const j = Math.floor(Math.random() * (i + 1));
+
+					[shuffledIndices[i], shuffledIndices[j]] = [
+						shuffledIndices[j],
+						shuffledIndices[i],
+					];
+				}
+
+				currentPosition = 0;
+
+				updateProgress();
+			}
+
+			function updateProgress() {
+				const total = vokabeln.length;
+
+				const percent = total > 0 ? (currentPosition / total) * 100 : 0;
+
+				progressBar.style.width = percent + "%";
+
+				progressText.textContent = currentPosition + " / " + total;
+			}
+		</script>
+	</body>
+</html>
