@@ -196,8 +196,6 @@
 			}
 
 			.tile.selected {
-				/* border: none; */
-				/* transform: scale(1.06); */
 				border-width: 3px;
 				border-color: grey;
 			}
@@ -250,6 +248,13 @@
 				background-color: #4caf50;
 				color: white;
 			}
+
+			.tile.de.wrong,
+			.tile.fr.wrong {
+				background-color: #f44336;
+				color: white;
+			}
+
 			#categoryFilters {
 				display: flex;
 				flex-wrap: wrap;
@@ -401,16 +406,78 @@
 				gap: 12px;
 			}
 
+			#difficultModeLabel label {
+				display: flex;
+				align-items: center;
+				justify-content: flex-start;
+				text-align: left;
+				gap: 0px;
+				width: 100%;
+			}
+
 			#revealSettings label {
 				font-size: 20px;
+				margin-right: 12px;
 			}
 
 			#revealMode {
 				font-size: 16px;
 			}
 
+			#learningDirection {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				flex-wrap: nowrap;
+				gap: 24px;
+				margin-top: 20px;
+				margin-bottom: 12px;
+			}
+
+			#learningDirection label {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				white-space: nowrap;
+				cursor: pointer;
+			}
+
+			#learningDirection input[type="checkbox"] {
+				transform: scale(1.5);
+				margin-right: 5px;
+			}
+
+			#learningDirection svg {
+				display: block;
+				flex-shrink: 0;
+			}
+
+			#additionalOptions {
+				background: #d9d9d9;
+				border-radius: 8px;
+				padding: 14px;
+				margin-bottom: 16px;
+			}
+
+			#unknownPairButton {
+				display: block;
+				width: 100%;
+				max-width: 400px;
+				margin: 20px auto;
+				padding: 14px 20px;
+				font-size: 20px;
+				font-weight: bold;
+				text-align: center;
+				cursor: pointer;
+				border-radius: 8px;
+				background-color: #fc8700ae;
+				color: rgb(236, 78, 78);
+			}
+
+			#allPairsCheckbox,
 			#difficultModeCheckbox,
-			#sentenceExerciseCheckbox {
+			#sentenceExerciseCheckbox,
+			#displayModeCheckbox {
 				transform: scale(2.2);
 				margin-left: 10px;
 				margin-right: 26px;
@@ -668,6 +735,9 @@ Z
 				</div>
 				<div id="wrongList"></div>
 			</section>
+			<button type="button" id="unknownPairButton" style="visibility: hidden">
+				Ich wusste die Antwort nicht.
+			</button>
 			<button type="button" id="checkSentenceButton">Überprüfen</button>
 
 			<button id="restartButton" type="button">Noch eine Runde?</button>
@@ -727,26 +797,92 @@ Z
 					<button type="button" id="openSavedPairsButton"></button>
 					<button type="button" id="closeSavedPairsButton"></button>
 					<h3 id="settingsTitle">Einstellungen für neue Funktion</h3>
-					<div id="revealSettings">
-						<label for="revealMode">Übersetzungen anzeigen:</label>
-						<select id="revealMode">
-							<option value="immediate" selected>Sofort</option>
-							<option value="manual">Nach 2. Klick</option>
-							<option value="5">Nach 5 Sekunden</option>
-							<option value="10">Nach 10 Sekunden</option>
-							<option value="15">Nach 15 Sekunden</option>
-							<option value="30">Nach 30 Sekunden</option>
-						</select>
+					<div id="additionalOptions">
+						<div id="revealSettings">
+							<label for="revealMode">Übersetzungen anzeigen:</label>
+							<select id="revealMode">
+								<option value="immediate" selected>Sofort</option>
+								<option value="manual">Nach 2. Klick</option>
+								<option value="5">Nach 5 Sekunden</option>
+								<option value="10">Nach 10 Sekunden</option>
+								<option value="15">Nach 15 Sekunden</option>
+								<option value="30">Nach 30 Sekunden</option>
+							</select>
+						</div>
+						<div id="learningDirection">
+							<label>
+								<input type="checkbox" id="frenchToGermanCheckbox" checked />
+								<svg viewBox="0 0 90 54" width="32" height="19">
+									<rect width="30" height="54" fill="#244b9b" />
+									<rect x="30" width="30" height="54" fill="#fff" />
+									<rect x="60" width="30" height="54" fill="#ed2939" />
+								</svg>
+								→
+								<svg viewBox="0 0 90 54" width="32" height="19">
+									<rect width="90" height="18" fill="#000" />
+									<rect y="18" width="90" height="18" fill="#dd0000" />
+									<rect y="36" width="90" height="18" fill="#ffce00" />
+								</svg>
+							</label>
+
+							<label>
+								<input type="checkbox" id="germanToFrenchCheckbox" />
+								<svg viewBox="0 0 90 54" width="32" height="19">
+									<rect width="90" height="18" fill="#000" />
+									<rect y="18" width="90" height="18" fill="#dd0000" />
+									<rect y="36" width="90" height="18" fill="#ffce00" />
+								</svg>
+								→
+								<svg viewBox="0 0 90 54" width="32" height="19">
+									<rect width="30" height="54" fill="#244b9b" />
+									<rect x="30" width="30" height="54" fill="#fff" />
+									<rect x="60" width="30" height="54" fill="#ed2939" />
+								</svg>
+							</label>
+
+							<label>
+								<input type="checkbox" id="mixedDirectionCheckbox" />
+								<svg viewBox="0 0 90 54" width="26" height="16">
+									<rect width="30" height="54" fill="#244b9b" />
+									<rect x="30" width="30" height="54" fill="#fff" />
+									<rect x="60" width="30" height="54" fill="#ed2939" />
+								</svg>
+								<svg viewBox="0 0 90 54" width="26" height="16">
+									<rect width="90" height="18" fill="#000" />
+									<rect y="18" width="90" height="18" fill="#dd0000" />
+									<rect y="36" width="90" height="18" fill="#ffce00" />
+								</svg>
+								→
+								<svg viewBox="0 0 90 54" width="26" height="16">
+									<rect width="90" height="18" fill="#000" />
+									<rect y="18" width="90" height="18" fill="#dd0000" />
+									<rect y="36" width="90" height="18" fill="#ffce00" />
+								</svg>
+								<svg viewBox="0 0 90 54" width="26" height="16">
+									<rect width="30" height="54" fill="#244b9b" />
+									<rect x="30" width="30" height="54" fill="#fff" />
+									<rect x="60" width="30" height="54" fill="#ed2939" />
+								</svg>
+							</label>
+						</div>
 					</div>
 					<br />
 					<div id="difficultModeLabel">
 						<label>
+							<input type="checkbox" id="allPairsCheckbox" checked />
+							Alle Wortpaare üben
+						</label>
+						<label>
 							<input type="checkbox" id="difficultModeCheckbox" />
-							Nur schwierige Wortpaare lernen
+							Nur schwierige Wortpaare üben
 						</label>
 						<label>
 							<input type="checkbox" id="sentenceExerciseCheckbox" />
 							Satzbau üben
+						</label>
+						<label>
+							<input type="checkbox" id="displayModeCheckbox" />
+							Anzeigemodus
 						</label>
 					</div>
 					<div id="savedPairsList"></div>
@@ -950,7 +1086,7 @@ Z
 					category: ["Einkauf", "auf dem Markt"],
 				},
 				{
-					fr: "Pas cher : 2,40€.",
+					fr: "Pas cher: 2,40€.",
 					de: "Günstig: 2,40 €.",
 					category: ["Einkauf", "auf dem Markt"],
 				},
@@ -1030,7 +1166,7 @@ Z
 					category: ["Einkauf", "auf dem Markt"],
 				},
 				{
-					fr: "Je prends aussi 500 g des bananes.",
+					fr: "Je prends aussi 500 g de bananes.",
 					de: "Ich nehme auch 500 g Bananen.",
 					category: ["Einkauf", "auf dem Markt"],
 				},
@@ -1338,7 +1474,7 @@ Z
 				},
 				{
 					fr: "Comment on fait une tarte à l'oignon ?",
-					de: "Wie macht man eine Zwiebelkuchen?",
+					de: "Wie macht man einen Zwiebelkuchen?",
 					category: ["Küche", "Kommunikation"],
 				},
 				{
@@ -1541,6 +1677,101 @@ Z
 					de: "Wie kommt man zu ... ?",
 					category: ["Kommunikation"],
 				},
+				{
+					fr: "Merci de m'avoir invité.",
+					de: "Vielen Dank für die Einladung.",
+					category: ["Kommunikation", "Begrüßung"],
+				},
+				{
+					fr: "Enchanté de vous recontrer.",
+					de: "Freut mich, Sie kennenzulernen.",
+					category: ["Kommunikation", "Begrüßung"],
+				},
+				{
+					fr: "J'ai apporté un petit quelque chose.",
+					de: "Ich habe eine Kleinigkeit mitgebracht.",
+					category: ["Kommunikation", "Begrüßung"],
+				},
+				{
+					fr: "Il ne fallait pas.",
+					de: "Das wäre doch nicht nötig gewesen.",
+					category: ["Kommunikation", "Begrüßung"],
+				},
+				{
+					fr: "Ça me fait plaisir.",
+					de: "Das freut mich.",
+					category: ["Kommunikation", "Begrüßung"],
+				},
+				{
+					fr: "Tu peux mettre les verres à côté des assiettes.",
+					de: "Du kannst die Gläser neben die Teller stellen.",
+					category: ["Kommunikation", "Begrüßung"],
+				},
+				{
+					fr: "Tiens, c'est pour toi !",
+					de: "Hier, das ist für dich!",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Merci, ça me fait très plaisir !",
+					de: "Danke, das freut mich sehr!",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Et le lendemain on reste tranquillement à la maison.",
+					de: "Und am nächsten Tag bleiben wir ganz gemütlich zu Hause.",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Vous pouvez répéter la question ?",
+					de: "Können Sie die Frage wiederholen?",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Ça sent vraiment bon !",
+					de: "Das riecht wirklich gut!",
+					category: ["Kommunikation", "Küche", "Restaurant"],
+				},
+				{
+					fr: "J'aimerais bien goûter un peu de tout.",
+					de: "Ich würde gerne von allem ein bisschen probieren.",
+					category: ["Kommunikation", "Küche", "Restaurant"],
+				},
+				{
+					fr: "Est-ce que tu peux me passer le pain ?",
+					de: "Kannst du mir bitte das Brot reichen?",
+					category: ["Kommunikation", "Küche", "Restaurant"],
+				},
+				{
+					fr: "D'accord pas de soucis.",
+					de: "Okay, kein Problem.",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Nous aussi, on était très content de te voir !",
+					de: "Wir haben uns auch sehr gefreut, dich zu sehen!",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Bon, je vais devoir y aller !",
+					de: "Na gut, ich muss dann los!",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Je vous souhaite de très bonnes fêtes. À bientôt !",
+					de: "Ich wünsche euch sehr schöne Feiertage. Bis bald!",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "D'accord, fais bonne route !",
+					de: "Okay, gute Fahrt!",
+					category: ["Kommunikation"],
+				},
+				{
+					fr: "Merci, je n'ai plus faim.",
+					de: "Danke, ich habe keinen Hunger mehr.",
+					category: ["Kommunikation", "Küche", "Restaurant"],
+				},
 				{ fr: "", de: "", category: "-" },
 				{ fr: "", de: "", category: "-" },
 				{ fr: "", de: "", category: "-" },
@@ -1551,6 +1782,7 @@ Z
 			const germanColumn = document.getElementById("germanColumn");
 			const restartButton = document.getElementById("restartButton");
 			const newSelectionButton = document.getElementById("newSelectionButton");
+			const TILE_DISPLAY_TIME = 2500;
 
 			let roundStarted = false;
 			let wrongPairIndexes = new Set();
@@ -1666,13 +1898,29 @@ Z
 			const sentenceExerciseCheckbox = document.getElementById(
 				"sentenceExerciseCheckbox",
 			);
+			const allPairsCheckbox = document.getElementById("allPairsCheckbox");
+			const displayModeCheckbox = document.getElementById(
+				"displayModeCheckbox",
+			);
 
 			difficultModeCheckbox.addEventListener("change", () => {
 				if (difficultModeCheckbox.checked) {
+					allPairsCheckbox.checked = false;
+					displayModeCheckbox.checked = false;
 					sentenceExerciseCheckbox.checked = false;
 					sentenceExerciseCheckbox.dispatchEvent(new Event("change"));
 				}
 			});
+
+			allPairsCheckbox.addEventListener("change", () => {
+				if (allPairsCheckbox.checked) {
+					difficultModeCheckbox.checked = false;
+					sentenceExerciseCheckbox.checked = false;
+					displayModeCheckbox.checked = false;
+					sentenceExerciseCheckbox.dispatchEvent(new Event("change"));
+				}
+			});
+
 			let selectedPair = null;
 			let recentSentences = [];
 			function loadNextSentence() {
@@ -1733,6 +1981,8 @@ Z
 			sentenceExerciseCheckbox.addEventListener("change", () => {
 				if (sentenceExerciseCheckbox.checked) {
 					difficultModeCheckbox.checked = false;
+					allPairsCheckbox.checked = false;
+					displayModeCheckbox.checked = false;
 					loadNextSentence();
 				}
 
@@ -2313,6 +2563,7 @@ Z
 
 			let selectedFrench = null;
 			let selectedGerman = null;
+			let currentQuestionDirection = null;
 			let matchedCount = 0;
 
 			function shuffled(items) {
@@ -2355,6 +2606,14 @@ Z
 					});
 			}
 
+			function setTranslationVisibility(column, visible) {
+				column.style.visibility = visible ? "visible" : "hidden";
+
+				document.getElementById("unknownPairButton").style.display = visible
+					? "block"
+					: "none";
+			}
+
 			function selectTile(tile, language) {
 				if (tile.classList.contains("matched")) return;
 				roundStarted = true;
@@ -2373,6 +2632,7 @@ Z
 							stopRevealCountdown();
 							revealTimer = null;
 							germanColumn.style.visibility = "visible";
+							updateUnknownPairButton();
 							return;
 						}
 
@@ -2396,6 +2656,7 @@ Z
 					if (revealMode.value === "manual" || revealSeconds > 0) {
 						if (!selectedGerman) {
 							germanColumn.style.visibility = "hidden";
+							updateUnknownPairButton();
 
 							if (revealSeconds > 0) {
 								clearTimeout(revealTimer);
@@ -2403,6 +2664,7 @@ Z
 
 								revealTimer = setTimeout(() => {
 									germanColumn.style.visibility = "visible";
+									updateUnknownPairButton();
 									stopRevealCountdown();
 									revealTimer = null;
 								}, revealSeconds * 1000);
@@ -2419,6 +2681,7 @@ Z
 							stopRevealCountdown();
 							revealTimer = null;
 							frenchColumn.style.visibility = "visible";
+							updateUnknownPairButton();
 							return;
 						}
 
@@ -2442,6 +2705,7 @@ Z
 					if (revealMode.value === "manual" || revealSeconds > 0) {
 						if (!selectedFrench) {
 							frenchColumn.style.visibility = "hidden";
+							updateUnknownPairButton();
 
 							if (revealSeconds > 0) {
 								clearTimeout(revealTimer);
@@ -2449,6 +2713,7 @@ Z
 
 								revealTimer = setTimeout(() => {
 									frenchColumn.style.visibility = "visible";
+									updateUnknownPairButton();
 									stopRevealCountdown();
 									revealTimer = null;
 								}, revealSeconds * 1000);
@@ -2670,11 +2935,29 @@ Z
 
 					frenchTile.classList.add("correct");
 					germanTile.classList.add("correct");
+					updateUnknownPairButton();
 
 					setTimeout(() => {
 						frenchTile.classList.add("matched");
 						germanTile.classList.add("matched");
 						showUnmatchedTiles();
+
+						if (
+							localStorage.getItem("learningDirection") ===
+							"mixedDirectionCheckbox"
+						) {
+							currentQuestionDirection = Math.random() < 0.5 ? "fr" : "de";
+						}
+
+						if (document.getElementById("revealMode").value !== "immediate") {
+							frenchColumn.style.visibility =
+								currentQuestionDirection === "fr" ? "visible" : "hidden";
+
+							germanColumn.style.visibility =
+								currentQuestionDirection === "de" ? "visible" : "hidden";
+						}
+
+						updateUnknownPairButton();
 
 						matchedCount++;
 
@@ -2731,18 +3014,92 @@ Z
 									"<strong>Alle Wortpaare richtig!</strong>";
 							}
 						}
-					}, 1500);
+					}, TILE_DISPLAY_TIME);
 				} else {
-					// Bei einer falschen Zuordnung bleiben beide Kacheln unverändert sichtbar.
-					selectedFrench.classList.remove("selected");
-					selectedGerman.classList.remove("selected");
+					// Falsche Antwort: deutsche Kachel rot anzeigen
+					const wrongGermanTile = selectedGerman;
+					const wrongFrenchTile = selectedFrench;
+					const direction = localStorage.getItem("learningDirection");
+
+					const wrongTile =
+						direction === "germanToFrenchCheckbox" ||
+						(direction === "mixedDirectionCheckbox" &&
+							currentQuestionDirection === "de")
+							? wrongFrenchTile
+							: wrongGermanTile;
+
+					// selectedFrench.classList.remove("selected");
+					if (
+						localStorage.getItem("learningDirection") ===
+						"frenchToGermanCheckbox"
+					) {
+						selectedGerman.classList.remove("selected");
+					} else if (
+						localStorage.getItem("learningDirection") ===
+						"germanToFrenchCheckbox"
+					) {
+						selectedFrench.classList.remove("selected");
+					} else if (
+						localStorage.getItem("learningDirection") ===
+						"mixedDirectionCheckbox"
+					) {
+						if (currentQuestionDirection === "fr") {
+							selectedGerman.classList.remove("selected");
+						} else {
+							selectedFrench.classList.remove("selected");
+						}
+					}
+
 					selectedFrench.setAttribute("aria-pressed", "false");
 					selectedGerman.setAttribute("aria-pressed", "false");
+
 					wrongPairIndexes.add(Number(selectedFrench.dataset.pair));
 					saveWrongPair(Number(selectedFrench.dataset.pair));
+
 					selectedFrench = null;
 					selectedGerman = null;
-					showUnmatchedTiles();
+					updateUnknownPairButton();
+
+					wrongTile.classList.add("wrong");
+
+					// Während der Anzeige keine weiteren Klicks zulassen
+					frenchColumn.style.pointerEvents = "none";
+					germanColumn.style.pointerEvents = "none";
+
+					setTimeout(() => {
+						wrongTile.classList.remove("wrong");
+						if (direction === "mixedDirectionCheckbox") {
+							if (currentQuestionDirection === "de") {
+								wrongGermanTile.classList.remove("selected");
+							} else {
+								wrongFrenchTile.classList.remove("selected");
+							}
+						} else {
+							wrongFrenchTile.classList.remove("selected");
+						}
+
+						showUnmatchedTiles();
+
+						frenchColumn.style.pointerEvents = "";
+						germanColumn.style.pointerEvents = "";
+
+						if (
+							localStorage.getItem("learningDirection") ===
+							"mixedDirectionCheckbox"
+						) {
+							currentQuestionDirection = Math.random() < 0.5 ? "fr" : "de";
+						}
+
+						if (document.getElementById("revealMode").value !== "immediate") {
+							frenchColumn.style.visibility =
+								currentQuestionDirection === "fr" ? "visible" : "hidden";
+
+							germanColumn.style.visibility =
+								currentQuestionDirection === "de" ? "visible" : "hidden";
+						}
+
+						updateUnknownPairButton();
+					}, TILE_DISPLAY_TIME);
 				}
 			}
 
@@ -2751,6 +3108,26 @@ Z
 				germanColumn.replaceChildren();
 				selectedFrench = null;
 				selectedGerman = null;
+				const direction = localStorage.getItem("learningDirection");
+				const revealMode = document.getElementById("revealMode").value;
+
+				if (direction === "mixedDirectionCheckbox") {
+					currentQuestionDirection = Math.random() < 0.5 ? "fr" : "de";
+				} else {
+					currentQuestionDirection =
+						direction === "germanToFrenchCheckbox" ? "de" : "fr";
+				}
+
+				germanColumn.style.visibility = "visible";
+				frenchColumn.style.visibility = "visible";
+
+				if (revealMode !== "immediate") {
+					if (currentQuestionDirection === "fr") {
+						germanColumn.style.visibility = "hidden";
+					} else {
+						frenchColumn.style.visibility = "hidden";
+					}
+				}
 				matchedCount = 0;
 
 				wrongPairIndexes.clear();
@@ -2841,6 +3218,122 @@ Z
 			restartButton.addEventListener("click", startRound);
 			createCategoryFilters();
 			startRound();
+
+			// ==========================================
+			// LERNRICHTUNG – CHECKBOXEN UND SPEICHERUNG
+			// ==========================================
+
+			const frenchToGermanCheckbox = document.getElementById(
+				"frenchToGermanCheckbox",
+			);
+			const germanToFrenchCheckbox = document.getElementById(
+				"germanToFrenchCheckbox",
+			);
+			const mixedDirectionCheckbox = document.getElementById(
+				"mixedDirectionCheckbox",
+			);
+
+			const directionCheckboxes = [
+				frenchToGermanCheckbox,
+				germanToFrenchCheckbox,
+				mixedDirectionCheckbox,
+			];
+
+			// Gespeicherte Richtung laden
+			const savedDirection = localStorage.getItem("learningDirection");
+
+			const savedCheckbox = directionCheckboxes.find(
+				(checkbox) => checkbox.id === savedDirection,
+			);
+
+			// Standard: Französisch → Deutsch
+			const initialCheckbox = savedCheckbox || frenchToGermanCheckbox;
+
+			directionCheckboxes.forEach((checkbox) => {
+				checkbox.checked = checkbox === initialCheckbox;
+			});
+
+			// Auswahl speichern und verriegeln
+			directionCheckboxes.forEach((checkbox) => {
+				checkbox.addEventListener("change", () => {
+					if (checkbox.checked) {
+						directionCheckboxes.forEach((otherCheckbox) => {
+							if (otherCheckbox !== checkbox) {
+								otherCheckbox.checked = false;
+							}
+						});
+
+						localStorage.setItem("learningDirection", checkbox.id);
+					} else {
+						checkbox.checked = true;
+					}
+				});
+			});
+			function updateUnknownPairButton() {
+				const direction = localStorage.getItem("learningDirection");
+
+				let translationColumn;
+				let sourceSelected;
+
+				if (direction === "frenchToGermanCheckbox") {
+					translationColumn = germanColumn;
+					sourceSelected = selectedFrench !== null;
+				} else if (direction === "germanToFrenchCheckbox") {
+					translationColumn = frenchColumn;
+					sourceSelected = selectedGerman !== null;
+				} else {
+					return;
+				}
+
+				document.getElementById("unknownPairButton").style.visibility =
+					sourceSelected && translationColumn.style.visibility === "visible"
+						? "visible"
+						: "hidden";
+			}
+			document
+				.getElementById("unknownPairButton")
+				.addEventListener("click", () => {
+					const direction = localStorage.getItem("learningDirection");
+
+					if (direction === "frenchToGermanCheckbox") {
+						if (!selectedFrench) return;
+
+						const pairIndex = Number(selectedFrench.dataset.pair);
+
+						// Als schwieriges Wortpaar speichern
+						wrongPairIndexes.add(pairIndex);
+						saveWrongPair(pairIndex);
+
+						// Französische Auswahl zurücksetzen
+						selectedFrench.classList.remove("selected");
+						selectedFrench.setAttribute("aria-pressed", "false");
+						selectedFrench = null;
+
+						// Deutsche Spalte und Button ausblenden
+						germanColumn.style.visibility = "hidden";
+					} else if (direction === "germanToFrenchCheckbox") {
+						if (!selectedGerman) return;
+
+						const pairIndex = Number(selectedGerman.dataset.pair);
+
+						// Als schwieriges Wortpaar speichern
+						wrongPairIndexes.add(pairIndex);
+						saveWrongPair(pairIndex);
+
+						// Deutsche Auswahl zurücksetzen
+						selectedGerman.classList.remove("selected");
+						selectedGerman.setAttribute("aria-pressed", "false");
+						selectedGerman = null;
+
+						// Französische Spalte und Button ausblenden
+						frenchColumn.style.visibility = "hidden";
+					}
+
+					updateUnknownPairButton();
+
+					// Normale Auswahl fortsetzen
+					showUnmatchedTiles();
+				});
 		</script>
 	</body>
 </html>
